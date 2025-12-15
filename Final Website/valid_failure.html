@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Valid Failure Automated Form</title>
+    <style>
+        /* Page background + overlay */
+        body {
+            font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 18px;
+            min-height: 100vh;
+            background-image: url('shutterstock.jpg'); /* place your image next to this file or update path */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* dark overlay sits above background but under UI */
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55); /* change alpha to control darkness */
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* UI containers must be above the overlay */
+        .win-form-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 12px auto;
+            /* slightly translucent so background shows through under the overlay */
+            background: rgba(244,247,249,0.90);
+            border: 1px solid rgba(109,155,216,0.9);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            backdrop-filter: blur(4px);
+        }
+
+        .win-form-header {
+            font-weight: 700;
+            padding: 6px 10px;
+            color: #1b3b6f
+        }
+
+        .win-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            padding: 10px
+        }
+
+        .form-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+            .form-row label {
+                min-width: 120px;
+                font-size: 14px;
+                color: #123
+            }
+
+        input, textarea, select {
+            padding: 6px 8px;
+            border: 1px solid #9fbce6;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%
+        }
+
+        textarea {
+            min-height: 60px
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px
+        }
+
+        .btn-submit {
+            background: #1bb934;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        .btn-reset {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        .btn-export {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        /* action buttons in table */
+        .btn-action {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px
+        }
+
+        .btn-edit {
+            background: #ffa500
+        }
+
+        .btn-delete {
+            background: #d32f2f
+        }
+
+        .search-row {
+            max-width: 1100px;
+            margin: 8px auto 0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            position: relative;
+            z-index: 1
+        }
+
+            .search-row input {
+                flex: 1;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #9fbce6
+            }
+
+            .search-row button {
+                padding: 8px 12px;
+                border-radius: 6px;
+                background: #3880d3;
+                color: #fff;
+                border: none;
+                cursor: pointer
+            }
+
+        .db-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 12px auto;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(187,205,230,0.9);
+            border-radius: 6px;
+            overflow: auto;
+            max-height: 420px;
+            backdrop-filter: blur(2px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        thead {
+            background: #e6f0fb;
+            color: #123;
+            position: sticky;
+            top: 0
+        }
+
+        th, td {
+            padding: 6px;
+            border: 1px solid #d8e6f6;
+            text-align: left
+        }
+
+            th.actions, td.actions {
+                width: 120px;
+                text-align: center
+            }
+
+        @media(max-width:1000px) {
+            .win-form {
+                grid-template-columns: 1fr
+            }
+
+            .form-row label {
+                min-width: 90px
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dark overlay layer -->
+    <div class="bg-overlay" aria-hidden="true"></div>
+
+    <div class="win-form-wrapper">
+        <div class="win-form-header">Valid Failure Automated Form</div>
+        <form class="win-form" id="dailyForm">
+            <div class="form-column">
+                
+                <div class="form-row"><label for="date">Date</label><input id="date" name="date" type="date" required></div>
+                <div class="form-row"><label for="testerId">Tester ID</label><input id="testerId"></div>
+                          
+                <div class="form-row"><label for="partname">Partname</label><input id="partname"></div>
+                <div class="form-row"><label for="lotid">Lot Id</label><input id="lotid"></div>
+                
+            </div>
+                
+            <div class="form-column">
+                <div class="form-row"><label for="package">Package</label><select id="package"><option></option><option>QFN/DFN</option><option>DFN2</option><option>QFN3<option>QFN4<option>QFN5<option>TSSOP<option>SSOP<option>MINI-SO<option>TSOT<option>SC70<option>SOIC<option>LFCSP<option>PDIP<option>DDPAK<option>SOT223<option>TO-220</select></div>
+                <div class="form-row"><label for="testerId">Bin Failure</label><input id="BinFailure"></div>
+                <div class="form-row" style="align-items:flex-start"><label for="remarks">Bin Failure Description</label><textarea id="Bin Failure Description"></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-submit" id="submitBtn">SUBMIT</button><button type="button" id="exportBtn" class="btn-export">EXPORT XLSX</button><button type="button" id="resetBtn" class="btn-reset">RESET</button></div>
+            </div>
+            <div class="form-column">
+                <div class="form-row" style="align-items:flex-start"><label for="remarks">Remarks</label><textarea id="Remarks"></textarea></div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="search-row">
+        <input id="searchInput" placeholder="Search (name, part, tester, lot, status, date)..." />
+        <button id="clearSearch">Clear</button>
+    </div>
+
+    <div class="db-wrapper">
+        <table id="dbTable">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Tester</th>
+                    <th>Date</th>
+                    <th>Partname</th>
+                    <th>Lot</th>
+                    <th>Package</th>
+                    <th>Bin Failure</th>
+                    <th>Bin Failure Description<th>
+                    <th>Remarks</th>
+                    <th class="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="dbBody"></tbody>
+        </table>
+    </div>
+
+    <!-- SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        // -- Config: change this password to something secure.
+        // NOTE: This is client-side protection only. For real security use server-side auth.
+        const DELETE_PASSWORD = 'ADI_SYSTEM';
+
+        const STORAGE_KEY = 'valid_failure_entries_v1';
+        const form = document.getElementById('dailyForm');
+        const dbBody = document.getElementById('dbBody');
+        const submitBtn = document.getElementById('submitBtn');
+        const searchInput = document.getElementById('searchInput');
+        const dbWrapper = document.querySelector('.db-wrapper');
+        let editingIndex = null;
+
+        function loadEntries() { try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : [] } catch (e) { return [] } }
+        function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+        function escapeHtml(s) { if (!s && s !== 0) return ''; return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#39;" }[c])); }
+
+        function matchesSearch(row, q) {
+            if (!q) return true;
+            q = q.toLowerCase();
+            return 
+                (row.partname && row.partname.toLowerCase().includes(q)) ||
+                (row.testerId && row.testerId.toLowerCase().includes(q)) ||
+                (row.lotid && row.lotid.toLowerCase().includes(q)) ||
+                (row.date && row.date.toLowerCase().includes(q));
+        }
+
+        function confirmAndDelete(index) {
+            // prompt for password
+            const pwd = prompt('Enter delete password:');
+            if (pwd === null) return; // user cancelled
+            if (pwd === DELETE_PASSWORD) {
+                if (confirm('Confirm delete this entry?')) {
+                    deleteEntry(index);
+                }
+            } else {
+                alert('Incorrect password. Deletion cancelled.');
+            }
+        }
+
+        function renderTable() {
+            const q = searchInput.value.trim();
+            const entries = loadEntries();
+            dbBody.innerHTML = '';
+
+            // show newest entries first - entries are stored newest-first
+            let visibleIndex = 0;
+            entries.forEach((row, i) => {
+                if (!matchesSearch(row, q)) return;
+                visibleIndex++;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+              <td>${visibleIndex}</td>
+              <td>${row.date || ''}</td>
+              <td>${escapeHtml(row.testerId || '')}</td>
+              <td>${escapeHtml(row.partname || '')}</td>
+              <td>${escapeHtml(row.lotid || '')}</td>
+              <td>${escapeHtml(row.package || '')}</td>
+              <td>${escapeHtml(row.Binfailure || '')}</td>
+              <td>${escapeHtml(row.BinFailureDescription|| '')}</td>
+              <td>${escapeHtml(row.remarks || '')}</td>
+              <td class="actions"> <button class="btn-action btn-edit" data-index="${i}">Edit</button> <button class="btn-action btn-delete" data-index="${i}">Delete</button> </td>
+            `;
+                dbBody.appendChild(tr);
+            });
+
+            // attach handlers for edit/delete (use current data-index)
+            document.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', e => {
+                const idx = Number(e.currentTarget.getAttribute('data-index'));
+                startEdit(idx);
+            }));
+            document.querySelectorAll('.btn-delete').forEach(b => b.addEventListener('click', e => {
+                const idx = Number(e.currentTarget.getAttribute('data-index'));
+                confirmAndDelete(idx);
+            }));
+
+            // ensure table scroll shows newest entries at the top
+            if (dbWrapper) dbWrapper.scrollTop = 0;
+        }
+
+        function startEdit(index) {
+            const entries = loadEntries();
+            const row = entries[index];
+            if (!row) return;
+            document.getElementById('date').value = row.date || '';
+            // set shift radio
+            try { Array.from(form.shift).forEach(r => r.checked = (r.value === row.shift)); } catch { }
+            document.getElementById('testerId').value = row.testerId || '';
+            document.getElementById('partname').value = row.partname || '';
+            document.getElementById('lotid').value = row.lotid || '';
+            document.getElementById('package').value = row.package || '';
+            document.getElementById('Bin Failure').value = row.Binfailure || '';
+            document.getElementById('Bin Failure Description').value = row.BinFailureDescription || '';
+            try { Array.from(form.done).forEach(r => r.checked = (r.value === row.done)); } catch { }
+            document.getElementById('remarks').value = row.remarks || '';
+
+            editingIndex = index;
+            submitBtn.textContent = 'UPDATE';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteEntry(index) {
+            const entries = loadEntries();
+            if (index < 0 || index >= entries.length) return;
+            entries.splice(index, 1);
+            saveEntries(entries);
+            if (editingIndex === index) cancelEdit();
+            renderTable();
+        }
+
+        function cancelEdit() { editingIndex = null; submitBtn.textContent = 'SUBMIT'; form.reset(); }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const data = {
+                
+                date: document.getElementById('date').value,
+                testerId: document.getElementById('testerId').value.trim(),
+                partname: document.getElementById('partname').value.trim(),
+                lotid: document.getElementById('lotid').value.trim(),
+                package: document.getElementById('package').value,
+                problem: document.getElementById('Bin Failure').value.trim(),
+                corrective: document.getElementById('Bin Failure Description').value.trim(),
+                remarks: document.getElementById('remarks').value.trim()
+            };
+
+            const entries = loadEntries();
+            if (editingIndex !== null) {
+                // update existing and move updated entry to top (newest-first)
+                entries.splice(editingIndex, 1);
+                entries.unshift(data);
+                saveEntries(entries);
+                cancelEdit();
+            } else {
+                // new entry: add to start so newest appears at top
+                entries.unshift(data);
+                saveEntries(entries);
+                form.reset();
+            }
+            renderTable();
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => { cancelEdit(); });
+
+        // Export to XLSX using SheetJS
+        function exportToExcel() {
+            const entries = loadEntries();
+            if (!entries || entries.length === 0) { alert('No entries to export'); return; }
+            // map to friendly column names
+            const rows = entries.map(r => ({
+                'Date': r.date,
+                'Tester ID': r.testerId,
+                'Partname': r.partname,
+                'Lot Id': r.lotid,
+                'Package': r.package,
+                'Bin Failure': r.Binfailure,
+                'Bin Failure Description': r.BinFailureDescription,
+                'Remarks': r.remarks
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Valid_Failurez');
+            XLSX.writeFile(wb, 'Valid_Failure.xlsx');
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+
+        // search handlers
+        searchInput.addEventListener('input', () => renderTable());
+        document.getElementById('clearSearch').addEventListener('click', () => { searchInput.value = ''; renderTable(); searchInput.focus(); });
+
+        renderTable();
+    </script>
+</body>
+</html>

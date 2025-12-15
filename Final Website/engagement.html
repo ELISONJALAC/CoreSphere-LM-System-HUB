@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Automated Daily Engagement Form</title>
+    <style>
+        /* Page background + overlay */
+        body {
+            font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 18px;
+            min-height: 100vh;
+            background-image: url('background1.png'); /* place your image next to this file or update path */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+       
+        /* UI containers must be above the overlay */
+        .win-form-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 12px auto;
+            /* slightly translucent so background shows through under the overlay */
+            background: rgba(244,247,249,0.90);
+            border: 1px solid rgba(109,155,216,0.9);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            backdrop-filter: blur(4px);
+        }
+
+        .win-form-header {
+            font-weight: 700;
+            padding: 6px 10px;
+            color: #1b3b6f
+        }
+
+        .win-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            padding: 10px
+        }
+
+        .form-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+            .form-row label {
+                min-width: 120px;
+                font-size: 14px;
+                color: #123
+            }
+
+        input, textarea, select {
+            padding: 6px 8px;
+            border: 1px solid #9fbce6;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%
+        }
+
+        textarea {
+            min-height: 60px
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px
+        }
+
+        .btn-submit {
+            background: #1bb934;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        .btn-reset {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        .btn-export {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: 700
+        }
+
+        /* action buttons in table */
+        .btn-action {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px
+        }
+
+        .btn-edit {
+            background: #ffa500
+        }
+
+        .btn-delete {
+            background: #d32f2f
+        }
+
+        .search-row {
+            max-width: 1100px;
+            margin: 8px auto 0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            position: relative;
+            z-index: 1
+        }
+
+            .search-row input {
+                flex: 1;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #9fbce6
+            }
+
+            .search-row button {
+                padding: 8px 12px;
+                border-radius: 6px;
+                background: #3880d3;
+                color: #fff;
+                border: none;
+                cursor: pointer
+            }
+
+        .db-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 12px auto;
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(187,205,230,0.9);
+            border-radius: 6px;
+            overflow: auto;
+            max-height: 420px;
+            backdrop-filter: blur(2px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        thead {
+            background: #e6f0fb;
+            color: #123;
+            position: sticky;
+            top: 0
+        }
+
+        th, td {
+            padding: 6px;
+            border: 1px solid #d8e6f6;
+            text-align: left
+        }
+
+            th.actions, td.actions {
+                width: 120px;
+                text-align: center
+            }
+
+        @media(max-width:1000px) {
+            .win-form {
+                grid-template-columns: 1fr
+            }
+
+            .form-row label {
+                min-width: 90px
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dark overlay layer -->
+    <div class="bg-overlay" aria-hidden="true"></div>
+
+    <div class="win-form-wrapper">
+        <div class="win-form-header">Automated Daily Engagement Form</div>
+        <form class="win-form" id="dailyForm">
+            <div class="form-column">
+                <div class="form-row"><label for="empName">Employee Name</label><input id="empName" name="empName" required></div>
+                <div class="form-row"><label for="date">Date</label><input id="date" name="date" type="date" required></div>
+                <div class="form-row"><label>Shift</label><div style="display:flex;gap:8px"><label><input type="radio" name="shift" value="Day" checked> Day</label><label><input type="radio" name="shift" value="Night"> Night</label></div></div>
+                <div class="form-row"><label for="crew">Crew</label><select id="crew"><option><option>Crew1</option><option>Crew2</option><option>Crew3</option><option>Crew4<option>Crew5<option>Crew6<option>Crew7<option>Normal Day</select></div>
+                <div class="form-row"><label for="startTime">Start Time</label><input id="startTime" type="time"></div>
+                <div class="form-row"><label for="endTime">End Time</label><input id="endTime" type="time"></div>
+            </div>
+            <div class="form-column">
+                <div class="form-row"><label for="testerId">Tester ID</label><input id="testerId"></div>
+                <div class="form-row"><label for="umaint">Umaint / Setup</label><select id="umaint"><option></option><option>Umaint</option><option>Setup</option></select></div>
+                <div class="form-row"><label for="partname">Partname</label><input id="partname"></div>
+                <div class="form-row"><label for="lotid">Lot Id</label><input id="lotid"></div>
+                <div class="form-row"><label for="package">Package</label><select id="package"><option></option><option>QFN/DFN</option><option>DFN2</option><option>QFN3<option>QFN4<option>QFN5<option>TSSOP<option>SSOP<option>MINI-SO<option>TSOT<option>SC70<option>SOIC<option>LFCSP<option>PDIP<option>DDPAK<option>SOT223<option>TO-220</select></div>
+                <div class="form-row"><label for="status">Status Reason</label><select id="status"><option></option><option>Yield Issue</option><option>Handler Problem</option><option>Setup Problem</option><option>Hardware Problem<option>System Problem<option>Equipment RB/SUV<option>SUV Run<option>IT/ISSUE SOFTWARE<option>TPE Verification<option>QA Fail LM<option>RB Run</select></div>
+            </div>
+            <div class="form-column">
+                <div class="form-row" style="align-items:flex-start"><label for="problem">Problem Encounter</label><textarea id="problem"></textarea></div>
+                <div class="form-row" style="align-items:flex-start"><label for="corrective">Corrective Action</label><textarea id="corrective"></textarea></div>
+                <div class="form-row"><label>Done</label><div style="display:flex;gap:8px"><label><input type="radio" name="done" value="Yes"> Yes</label><label><input type="radio" name="done" value="No" checked> No</label></div></div>
+                <div class="form-row" style="align-items:flex-start"><label for="remarks">Remarks</label><textarea id="remarks"></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-submit" id="submitBtn">SUBMIT</button><button type="button" id="exportBtn" class="btn-export">EXPORT XLSX</button><button type="button" id="resetBtn" class="btn-reset">RESET</button></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-row">
+        <input id="searchInput" placeholder="Search (name, part, tester, lot, status, date)..." />
+        <button id="clearSearch">Clear</button>
+    </div>
+
+    <div class="db-wrapper">
+        <table id="dbTable">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Employee Name</th>
+                    <th>Date</th>
+                    <th>Shift</th>
+                    <th>Crew</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Tester</th>
+                    <th>Umaint</th>
+                    <th>Partname</th>
+                    <th>Lot</th>
+                    <th>Package</th>
+                    <th>Status</th>
+                    <th>Problem</th>
+                    <th>Corrective</th>
+                    <th>Done</th>
+                    <th>Remarks</th>
+                    <th class="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="dbBody"></tbody>
+        </table>
+    </div>
+
+    <!-- SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+        // -- Config: change this password to something secure.
+        // NOTE: This is client-side protection only. For real security use server-side auth.
+        const DELETE_PASSWORD = 'ADI_SYSTEM';
+
+        const STORAGE_KEY = 'engagement_entries_v1';
+        const form = document.getElementById('dailyForm');
+        const dbBody = document.getElementById('dbBody');
+        const submitBtn = document.getElementById('submitBtn');
+        const searchInput = document.getElementById('searchInput');
+        const dbWrapper = document.querySelector('.db-wrapper');
+        let editingIndex = null;
+
+        function loadEntries() { try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : [] } catch (e) { return [] } }
+        function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+        function escapeHtml(s) { if (!s && s !== 0) return ''; return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#39;" }[c])); }
+
+        function matchesSearch(row, q) {
+            if (!q) return true;
+            q = q.toLowerCase();
+            return (row.empName && row.empName.toLowerCase().includes(q)) ||
+                (row.partname && row.partname.toLowerCase().includes(q)) ||
+                (row.testerId && row.testerId.toLowerCase().includes(q)) ||
+                (row.lotid && row.lotid.toLowerCase().includes(q)) ||
+                (row.status && row.status.toLowerCase().includes(q)) ||
+                (row.date && row.date.toLowerCase().includes(q));
+        }
+
+        function confirmAndDelete(index) {
+            // prompt for password
+            const pwd = prompt('Enter delete password:');
+            if (pwd === null) return; // user cancelled
+            if (pwd === DELETE_PASSWORD) {
+                if (confirm('Confirm delete this entry?')) {
+                    deleteEntry(index);
+                }
+            } else {
+                alert('Incorrect password. Deletion cancelled.');
+            }
+        }
+
+        function renderTable() {
+            const q = searchInput.value.trim();
+            const entries = loadEntries();
+            dbBody.innerHTML = '';
+
+            // show newest entries first - entries are stored newest-first
+            let visibleIndex = 0;
+            entries.forEach((row, i) => {
+                if (!matchesSearch(row, q)) return;
+                visibleIndex++;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+              <td>${visibleIndex}</td>
+              <td>${escapeHtml(row.empName)}</td>
+              <td>${row.date || ''}</td>
+              <td>${row.shift || ''}</td>
+              <td>${escapeHtml(row.crew || '')}</td>
+              <td>${row.startTime || ''}</td>
+              <td>${row.endTime || ''}</td>
+              <td>${escapeHtml(row.testerId || '')}</td>
+              <td>${escapeHtml(row.umaint || '')}</td>
+              <td>${escapeHtml(row.partname || '')}</td>
+              <td>${escapeHtml(row.lotid || '')}</td>
+              <td>${escapeHtml(row.package || '')}</td>
+              <td>${escapeHtml(row.status || '')}</td>
+              <td>${escapeHtml(row.problem || '')}</td>
+              <td>${escapeHtml(row.corrective || '')}</td>
+              <td>${escapeHtml(row.done || '')}</td>
+              <td>${escapeHtml(row.remarks || '')}</td>
+              <td class="actions"> <button class="btn-action btn-edit" data-index="${i}">Edit</button> <button class="btn-action btn-delete" data-index="${i}">Delete</button> </td>
+            `;
+                dbBody.appendChild(tr);
+            });
+
+            // attach handlers for edit/delete (use current data-index)
+            document.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', e => {
+                const idx = Number(e.currentTarget.getAttribute('data-index'));
+                startEdit(idx);
+            }));
+            document.querySelectorAll('.btn-delete').forEach(b => b.addEventListener('click', e => {
+                const idx = Number(e.currentTarget.getAttribute('data-index'));
+                confirmAndDelete(idx);
+            }));
+
+            // ensure table scroll shows newest entries at the top
+            if (dbWrapper) dbWrapper.scrollTop = 0;
+        }
+
+        function startEdit(index) {
+            const entries = loadEntries();
+            const row = entries[index];
+            if (!row) return;
+            document.getElementById('empName').value = row.empName || '';
+            document.getElementById('date').value = row.date || '';
+            // set shift radio
+            try { Array.from(form.shift).forEach(r => r.checked = (r.value === row.shift)); } catch { }
+            document.getElementById('crew').value = row.crew || '';
+            document.getElementById('startTime').value = row.startTime || '';
+            document.getElementById('endTime').value = row.endTime || '';
+            document.getElementById('testerId').value = row.testerId || '';
+            document.getElementById('umaint').value = row.umaint || '';
+            document.getElementById('partname').value = row.partname || '';
+            document.getElementById('lotid').value = row.lotid || '';
+            document.getElementById('package').value = row.package || '';
+            document.getElementById('status').value = row.status || '';
+            document.getElementById('problem').value = row.problem || '';
+            document.getElementById('corrective').value = row.corrective || '';
+            try { Array.from(form.done).forEach(r => r.checked = (r.value === row.done)); } catch { }
+            document.getElementById('remarks').value = row.remarks || '';
+
+            editingIndex = index;
+            submitBtn.textContent = 'UPDATE';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteEntry(index) {
+            const entries = loadEntries();
+            if (index < 0 || index >= entries.length) return;
+            entries.splice(index, 1);
+            saveEntries(entries);
+            if (editingIndex === index) cancelEdit();
+            renderTable();
+        }
+
+        function cancelEdit() { editingIndex = null; submitBtn.textContent = 'SUBMIT'; form.reset(); }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const data = {
+                empName: document.getElementById('empName').value.trim(),
+                date: document.getElementById('date').value,
+                shift: (form.shift && form.shift.value) || Array.from(document.getElementsByName('shift')).find(r => r.checked)?.value || 'Day',
+                crew: document.getElementById('crew').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                testerId: document.getElementById('testerId').value.trim(),
+                umaint: document.getElementById('umaint') ? document.getElementById('umaint').value : '',
+                partname: document.getElementById('partname').value.trim(),
+                lotid: document.getElementById('lotid').value.trim(),
+                package: document.getElementById('package').value,
+                status: document.getElementById('status') ? document.getElementById('status').value : '',
+                problem: document.getElementById('problem').value.trim(),
+                corrective: document.getElementById('corrective').value.trim(),
+                done: (form.done && form.done.value) || Array.from(document.getElementsByName('done')).find(r => r.checked)?.value || 'No',
+                remarks: document.getElementById('remarks').value.trim()
+            };
+
+            const entries = loadEntries();
+            if (editingIndex !== null) {
+                // update existing and move updated entry to top (newest-first)
+                entries.splice(editingIndex, 1);
+                entries.unshift(data);
+                saveEntries(entries);
+                cancelEdit();
+            } else {
+                // new entry: add to start so newest appears at top
+                entries.unshift(data);
+                saveEntries(entries);
+                form.reset();
+            }
+            renderTable();
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => { cancelEdit(); });
+
+        // Export to XLSX using SheetJS
+        function exportToExcel() {
+            const entries = loadEntries();
+            if (!entries || entries.length === 0) { alert('No entries to export'); return; }
+            // map to friendly column names
+            const rows = entries.map(r => ({
+                'Employee Name': r.empName,
+                'Date': r.date,
+                'Shift': r.shift,
+                'Crew': r.crew,
+                'Start Time': r.startTime,
+                'End Time': r.endTime,
+                'Tester ID': r.testerId,
+                'Umaint/Setup': r.umaint || '',
+                'Partname': r.partname,
+                'Lot Id': r.lotid,
+                'Package': r.package,
+                'Status Reason': r.status || '',
+                'Problem Encounter': r.problem,
+                'Corrective Action': r.corrective,
+                'Done': r.done,
+                'Remarks': r.remarks
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Engagements');
+            XLSX.writeFile(wb, 'engagements.xlsx');
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+
+        // search handlers
+        searchInput.addEventListener('input', () => renderTable());
+        document.getElementById('clearSearch').addEventListener('click', () => { searchInput.value = ''; renderTable(); searchInput.focus(); });
+
+        renderTable();
+    </script>
+</body>
+</html>

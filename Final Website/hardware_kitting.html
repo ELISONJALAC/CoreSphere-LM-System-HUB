@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hardware Kitting - Auto Form</title>
+  <style>
+   
+     /* Page background + overlay */
+    body{ 
+            font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0;
+            padding: 18px;
+            min-height: 100vh;
+            background-image: url('shutterstock.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale; 
+          }
+
+            /* dark overlay sits above background but under UI */
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55); /* change alpha to control darkness */
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* UI containers must be above the overlay */
+        .win-form-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 12px auto;
+            /* slightly translucent so background shows through under the overlay */
+            background: rgba(244,247,249,0.90);
+            border: 1px solid rgba(109,155,216,0.9);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            backdrop-filter: blur(4px);
+        }
+
+    
+    .win-form-wrapper{ max-width:1200px; margin:18px auto; background:#fff; border:1px solid #cfe3f8; padding:16px; border-radius:8px; box-shadow:0 8px 20px rgba(21,58,92,0.06); }
+    .win-form-header{ font-weight:700; color:#11385f; margin-bottom:8px; }
+    label{ display:inline-block; min-width:110px; font-size:13px; color:#133; }
+    input, textarea, select{ padding:6px 8px; border:1px solid #cbdff6; border-radius:4px; width:100%; font-size:14px; box-sizing:border-box; }
+    .form-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+    .btn{ padding:8px 12px; border-radius:6px; border:none; cursor:pointer; font-weight:700; }
+    .btn-add{ background:#1976d2; color:#fff; }
+    .btn-export{ background:#1bb934; color:#fff; }
+    .btn-reset{ background:#e53935; color:#fff; }
+    .db-wrapper{ margin-top:12px; overflow:auto; }
+    table{ width:100%; border-collapse:collapse; font-size:13px; }
+    th,td{ padding:6px 8px; border:1px solid #e6f0fb; text-align:left; }
+    thead{ background:#eef7ff; position:sticky; top:0; }
+    @media(max-width:900px){ .two-col{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="win-form-wrapper">
+    <div class="win-form-header">Hardware Kitting — Auto Form</div>
+    <div class="small">Windows-style form: add / edit / delete entries, search for good hardware combinations used on previous setup</div>
+
+    <form id="kitForm" onsubmit="onSubmit(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;">
+        <div>
+          <div class="form-row"><label>Workweek</label><input id="workweek" required></div>
+          <div class="form-row"><label>Date</label><input id="date" type="date"></div>
+          <div class="form-row"><label>Partname</label><input id="partname" list="parts" required onchange="onPartChange()"></div>
+          <div class="form-row"><label>Tester ID</label><input id="testerid"></div>
+          <div class="form-row"><label>Lot ID</label><input id="lotid"></div>
+          <div class="form-row"><label>FT Yield</label><input id="ftyield" type="number" step="0.01"></div>
+        </div>
+
+        <div>
+          <div class="form-row"><label>Package</label>
+            <select id="package"><option value="">-- select --</option><option><option>QFN/DFN</option><option>DFN2</option><option>QFN3<option>QFN4<option>QFN5<option>TSSOP<option>SSOP<option>MINI-SO<option>TSOT<option>SC70<option>SOIC<option>LFCSP<option>PDIP<option>DDPAK<option>SOT223<option>TO-220</select></div>
+          <div class="form-row"><label>Handler ID</label><input id="handlerid"></div>
+          <div class="form-row"><label>Testcard</label><input id="testcard"></div>
+          <div class="form-row"><label>Handler Insert</label><input id="handlerinsert"></div>
+          <div class="form-row"><label>Faceplate</label><input id="faceplate"></div>
+          <div class="form-row"><label>Contactor</label><input id="contactor"></div>
+        </div>
+
+        <div>
+          <div class="form-row"><label>LM</label><input id="lm"></div>
+          <div style="margin-top:6px;"><label style="vertical-align:top">Remarks</label><textarea id="remarks" rows="9" style="width:calc(100% - 120px);"></textarea></div>
+          <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-add" onclick="onSubmit(event)">Submit</button>
+            <button type="button" class="btn btn-reset" onclick="clearForm()">Reset</button>
+            <button type="button" class="btn" onclick="onEdit()">Edit</button>
+            <button type="button" class="btn" onclick="onDelete()">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <datalist id="parts">
+        <option value="AD1234">AD1234</option>
+        <option value="AD2345">AD2345</option>
+        <option value="LINE-FIX-01">LINE-FIX-01</option>
+        <option value="FX-USB-02">FX-USB-02</option>
+      </datalist>
+    </form>
+
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+      <div style="flex:1"><input id="search" placeholder="Search..." style="width:100%;padding:8px;border:1px solid #cbdff6;border-radius:4px;" oninput="renderTable()"></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-export" onclick="exportCSV()">Export CSV</button><button class="btn" onclick="loadSample()">Load Sample</button></div>
+    </div>
+
+    <div class="db-wrapper" style="margin-top:10px;">
+      <table id="kitTable">
+        <thead>
+          <tr><th>#</th><th>Workweek</th><th>Date</th><th>Partname</th><th>Tester ID</th><th>Lot ID</th><th>FT Yield</th><th>Package</th><th>Handler ID</th><th>Testcard</th><th>Handler Insert</th><th>Faceplate</th><th>Contactor</th><th>LM</th><th>Remarks</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // small parts lookup used to prefill remarks when part matches
+    const partsDb = {
+      'AD1234': 'Analog Device - Resistor Pack 1k',
+      'AD2345': 'Analog Device - Capacitor 10uF',
+      'LINE-FIX-01': 'Fixture: Line Fix Kit',
+      'FX-USB-02': 'USB Cable FX-02'
+    };
+
+    let items = [];
+    let editingIndex = null;
+
+    function onPartChange(){
+      const pn = document.getElementById('partname').value.trim();
+      if(partsDb[pn]) document.getElementById('remarks').value = partsDb[pn];
+    }
+
+    function onSubmit(e){
+      if(e && e.preventDefault) e.preventDefault();
+      const entry = readForm();
+      if(!entry.workweek || !entry.partname) return alert('Workweek and Partname required');
+      if(editingIndex === null) items.push(entry); else { items[editingIndex] = entry; editingIndex = null; }
+      save(); renderTable(); clearForm(false);
+    }
+
+    function readForm(){
+      return {
+        workweek: document.getElementById('workweek').value.trim(),
+        date: document.getElementById('date').value,
+        partname: document.getElementById('partname').value.trim(),
+        testerid: document.getElementById('testerid').value.trim(),
+        lotid: document.getElementById('lotid').value.trim(),
+        ftyield: document.getElementById('ftyield').value.trim(),
+        package: document.getElementById('package').value,
+        handlerid: document.getElementById('handlerid').value.trim(),
+        testcard: document.getElementById('testcard').value.trim(),
+        handlerinsert: document.getElementById('handlerinsert').value.trim(),
+        faceplate: document.getElementById('faceplate').value.trim(),
+        contactor: document.getElementById('contactor').value.trim(),
+        lm: document.getElementById('lm').value.trim(),
+        remarks: document.getElementById('remarks').value.trim()
+      };
+    }
+
+    function populateForm(i){
+      const it = items[i];
+      document.getElementById('workweek').value = it.workweek || '';
+      document.getElementById('date').value = it.date || '';
+      document.getElementById('partname').value = it.partname || '';
+      document.getElementById('testerid').value = it.testerid || '';
+      document.getElementById('lotid').value = it.lotid || '';
+      document.getElementById('ftyield').value = it.ftyield || '';
+      document.getElementById('package').value = it.package || '';
+      document.getElementById('handlerid').value = it.handlerid || '';
+      document.getElementById('testcard').value = it.testcard || '';
+      document.getElementById('handlerinsert').value = it.handlerinsert || '';
+      document.getElementById('faceplate').value = it.faceplate || '';
+      document.getElementById('contactor').value = it.contactor || '';
+      document.getElementById('lm').value = it.lm || '';
+      document.getElementById('remarks').value = it.remarks || '';
+      editingIndex = i;
+    }
+
+    function onEdit(){
+      const i = selectedIndex(); if(i === null) return alert('Select a row to edit'); populateForm(i);
+    }
+
+    function onDelete(){
+      const i = selectedIndex(); if(i === null) return alert('Select a row to delete'); if(!confirm('Delete selected entry?')) return; items.splice(i,1); save(); renderTable();
+    }
+
+    function selectedIndex(){
+      const radios = document.querySelectorAll('#kitTable tbody input[type=radio]');
+      for(let i=0;i<radios.length;i++) if(radios[i].checked) return i; return null;
+    }
+
+    function renderTable(){
+      const tbody = document.querySelector('#kitTable tbody'); tbody.innerHTML = '';
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      items.forEach((it, idx)=>{
+        const rowText = [it.workweek,it.date,it.partname,it.testerid,it.lotid,it.ftyield,it.package,it.handlerid,it.testcard,it.handlerinsert,it.faceplate,it.contactor,it.lm,it.remarks].join(' ').toLowerCase();
+        if(q && !rowText.includes(q)) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx+1}</td>
+          <td>${escapeHtml(it.workweek)}</td>
+          <td>${escapeHtml(it.date)}</td>
+          <td>${escapeHtml(it.partname)}</td>
+          <td>${escapeHtml(it.testerid)}</td>
+          <td>${escapeHtml(it.lotid)}</td>
+          <td>${escapeHtml(it.ftyield)}</td>
+          <td>${escapeHtml(it.package)}</td>
+          <td>${escapeHtml(it.handlerid)}</td>
+          <td>${escapeHtml(it.testcard)}</td>
+          <td>${escapeHtml(it.handlerinsert)}</td>
+          <td>${escapeHtml(it.faceplate)}</td>
+          <td>${escapeHtml(it.contactor)}</td>
+          <td>${escapeHtml(it.lm)}</td>
+          <td>${escapeHtml(it.remarks)}</td>
+          <td style="white-space:nowrap;"><input name="selected" type="radio"> <button onclick="populateForm(${idx})">Load</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV(){
+      if(items.length === 0) return alert('No items to export');
+      const hdr = ['Workweek','Date','Partname','Tester ID','Lot ID','FT Yield','Package','Handler ID','Testcard','Handler Insert','Faceplate','Contactor','LM','Remarks'];
+      const rows = [hdr].concat(items.map(it=> [it.workweek,it.date,it.partname,it.testerid,it.lotid,it.ftyield,it.package,it.handlerid,it.testcard,it.handlerinsert,it.faceplate,it.contactor,it.lm,it.remarks]));
+      const csv = rows.map(r=> r.map(cell=> '"'+String(cell||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'hardware_kitting.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function clearForm(clearAll=true){ document.getElementById('kitForm').reset(); if(clearAll){ items = []; save(); renderTable(); } editingIndex = null; }
+    function save(){ localStorage.setItem('hardware_kits_v1', JSON.stringify(items)); }
+    function load(){ const raw = localStorage.getItem('hardware_kits_v1'); if(raw) items = JSON.parse(raw); renderTable(); }
+    function loadSample(){ items = [{workweek:'2025-W50',date:'2025-12-10',partname:'AD1234',testerid:'T01',lotid:'L001',ftyield:'98.5',package:'QFN',handlerid:'H01',testcard:'TC1',handlerinsert:'INS1',faceplate:'FP1',contactor:'C1',lm:'LM1',remarks:'Sample kit'}]; save(); renderTable(); }
+    function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // initialize
+    load();
+  </script>
+</body>
+</html>
